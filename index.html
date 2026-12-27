@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ศึกพิกเซลชิงแชมป์ - 8-Bit Pixel Race</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0e1026;
+      --panel-bg: #171b3a;
+      --panel-border: #3a3f78;
+      --gold: #facc15;
+      --gold-dark: #ca8a04;
+      --accent-blue: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .pixel-font { font-family: 'Press Start 2P', monospace; }
+
+    /* Top Header */
+    header {
+      background: #0a0c1d;
+      border-bottom: 3px solid var(--gold);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.4rem;
+      color: var(--gold);
+      text-shadow: 2px 2px 0 #713f12;
+      letter-spacing: 0.5px;
+    }
+    .privacy-badge {
+      font-size: 0.78rem;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid #22c55e;
+      color: #86efac;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    /* Main Layout */
+    .app-container {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 14px;
+      padding: 14px;
+      flex: 1;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 960px) {
+      .app-container { grid-template-columns: 1fr; }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 85px);
+    }
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--gold);
+    }
+    .count-badge {
+      background: #272d5e;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: #fff;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+    }
+    input[type="text"], input[type="number"], textarea {
+      background: #0d1024;
+      border: 2px solid #30366b;
+      color: #fff;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--gold); }
+    textarea {
+      width: 100%;
+      height: 82px;
+      resize: vertical;
+      line-height: 1.35;
+    }
+    .hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      font-family: 'Sarabun', sans-serif;
+      font-weight: 700;
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+    button:active { transform: translateY(1px); }
+    button:hover { filter: brightness(1.1); }
+    .btn-green { background: #16a34a; color: #fff; padding: 8px 12px; }
+    .btn-blue { background: #2563eb; color: #fff; padding: 8px 12px; width: 100%; }
+    .btn-yellow { background: var(--gold); color: #111827; padding: 8px 12px; }
+    .btn-red { background: #dc2626; color: #fff; padding: 8px 12px; }
+    .btn-gray { background: #334155; color: #f1f5f9; padding: 7px 10px; font-size: 0.85rem; }
+    .btn-orange { background: #ea580c; color: #fff; padding: 7px 10px; font-size: 0.85rem; width: 100%; }
+    .btn-undo {
+      background: var(--gold);
+      color: #111827;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      width: 100%;
+      display: none;
+    }
+
+    .list-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .contestant-list {
+      flex: 1;
+      overflow-y: auto;
+      background: #0d1024;
+      border: 1px solid #2b3161;
+      border-radius: 6px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 150px;
+    }
+    .contestant-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #171b3a;
+      padding: 4px 6px;
+      border-radius: 5px;
+      font-size: 0.85rem;
+      gap: 6px;
+    }
+    .c-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+    .c-avatar { width: 22px; height: 22px; flex-shrink: 0; }
+    .c-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .c-del {
+      background: #7f1d1d;
+      color: #fecaca;
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    /* Main Arena Section */
+    .stage-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .arena-frame {
+      background: #121530;
+      border: 3px solid var(--gold);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+
+    /* Retro Sky Header */
+    .sky-banner {
+      position: relative;
+      height: 92px;
+      background: linear-gradient(180deg, #1b1464 0%, #2e208a 60%, #1a5c3a 60%, #15472d 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 4px solid #0c2e1c;
+    }
+    .sky-stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 10% 25%, #fff, transparent),
+        radial-gradient(2px 2px at 25% 40%, #fef08a, transparent),
+        radial-gradient(2px 2px at 45% 18%, #fff, transparent),
+        radial-gradient(2px 2px at 72% 30%, #fef08a, transparent),
+        radial-gradient(2px 2px at 88% 20%, #fff, transparent),
+        radial-gradient(2px 2px at 95% 45%, #fff, transparent);
+      opacity: 0.85;
+    }
+    .sky-banner h2 {
+      position: relative;
+      font-size: 1.9rem;
+      color: var(--gold);
+      text-shadow: 3px 3px 0 #1e1b4b;
+      z-index: 2;
+    }
+    .sky-banner p {
+      position: relative;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      z-index: 2;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    /* Race Area + Live Leaderboard */
+    .race-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      min-height: 440px;
+    }
+    @media (max-width: 1100px) {
+      .race-grid { grid-template-columns: 1fr; }
+      .leaderboard { max-height: 180px; border-left: none; border-top: 2px solid var(--panel-border); }
+    }
+
+    .track-viewport {
+      position: relative;
+      background: #146c43;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255,255,255,0.06) 0px,
+          rgba(255,255,255,0.06) 1px,
+          transparent 1px,
+          transparent 36px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(0,0,0,0.05) 0px,
+          rgba(0,0,0,0.05) 40px,
+          transparent 40px,
+          transparent 80px
+        );
+      overflow: hidden;
+      min-height: 440px;
+    }
+
+    .start-line {
+      position: absolute;
+      left: 52px;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: rgba(255,255,255,0.75);
+      z-index: 2;
+    }
+    .finish-line {
+      position: absolute;
+      right: 46px;
+      top: 0;
+      bottom: 0;
+      width: 18px;
+      background-image:
+        linear-gradient(45deg, #111 25%, transparent 25%),
+        linear-gradient(-45deg, #111 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #111 75%),
+        linear-gradient(-45deg, transparent 75%, #111 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0px;
+      background-color: #fff;
+      z-index: 2;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .racer {
+      position: absolute;
+      left: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      z-index: 3;
+    }
+    .racer-sprite {
+      width: var(--sprite-size, 32px);
+      height: var(--sprite-size, 32px);
+      image-rendering: pixelated;
+      transition: transform 0.1s;
+    }
+    .racer.running .racer-sprite {
+      animation: hop 0.28s infinite alternate ease-in-out;
+    }
+    .racer.stumbled .racer-sprite {
+      transform: rotate(-35deg) translateY(3px);
+      animation: none;
+    }
+    @keyframes hop {
+      from { transform: translateY(0); }
+      to { transform: translateY(-4px); }
+    }
+    .racer-label {
+      font-size: 0.72rem;
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.2);
+      pointer-events: none;
+    }
+    .racer-label.top3 {
+      background: rgba(113, 63, 18, 0.92);
+      border-color: var(--gold);
+      color: #fef08a;
+      font-weight: 700;
+    }
+    .racer-label.hidden-label { display: none; }
+
+    .racer-fx {
+      position: absolute;
+      top: -18px;
+      left: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      text-shadow: 1px 1px 0 #000;
+      pointer-events: none;
+      animation: floatUp 0.9s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-16px); }
+    }
+
+    .track-status-overlay {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--gold);
+      padding: 4px 14px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      color: var(--gold);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Live Leaderboard */
+    .leaderboard {
+      background: #10142e;
+      border-left: 2px solid var(--panel-border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 480px;
+    }
+    .lb-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold);
+      border-bottom: 1px solid #2b3161;
+      padding-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 3px 5px;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.03);
+    }
+    .lb-rank {
+      min-width: 20px;
+      text-align: center;
+      font-weight: 700;
+      border-radius: 3px;
+      background: #334155;
+      color: #fff;
+      font-size: 0.72rem;
+    }
+    .lb-rank.r1 { background: #eab308; color: #111; }
+    .lb-rank.r2 { background: #cbd5e1; color: #111; }
+    .lb-rank.r3 { background: #d97706; color: #fff; }
+    .lb-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #0d1024;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #2b3161;
+      font-size: 0.9rem;
+    }
+    .ctrl-group input[type="number"] {
+      width: 64px;
+      text-align: center;
+      padding: 4px 6px;
+    }
+    .btn-start {
+      background: #ef4444;
+      color: #fff;
+      padding: 10px 22px;
+      font-size: 1rem;
+      box-shadow: 0 3px 0 #991b1b;
+    }
+    .btn-reset {
+      background: #3b82f6;
+      color: #fff;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+    }
+    .sound-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    /* Winner Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 20, 0.82);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      background: #14193a;
+      border: 4px solid var(--gold);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 520px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-box h3 {
+      font-size: 1.65rem;
+      color: var(--gold);
+    }
+    .winner-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      max-height: 45vh;
+      padding-right: 4px;
+    }
+    .winner-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0c0f26;
+      border: 1px solid #2e346b;
+      border-radius: 8px;
+      padding: 8px 12px;
+      gap: 10px;
+    }
+    .w-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .w-rank {
+      background: var(--gold);
+      color: #111;
+      font-weight: 700;
+      min-width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+    }
+    .w-sprite { width: 30px; height: 30px; flex-shrink: 0; }
+    .w-name {
+      font-size: 1rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .w-check {
+      width: 20px;
+      height: 20px;
+      accent-color: #ef4444;
+      cursor: pointer;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span style="font-size:1.5rem">🏇</span>
+      <h1>ศึกพิกเซลชิงแชมป์</h1>
+    </div>
+    <div class="privacy-badge">🔒 โหมดปลอดภัย: รายชื่ออยู่ใน RAM เท่านั้น (ไม่บันทึกลงเครื่อง)</div>
+  </header>
+
+  <main class="app-container">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span>ผู้เข้าแข่งขัน</span>
+        <span class="count-badge" id="countBadge">0 คน</span>
+      </div>
+
+      <div class="input-row">
+        <input type="text" id="singleNameInput" placeholder="เพิ่มชื่อทีละคน..." style="flex:1" />
+        <button class="btn-green" id="addSingleBtn">เพิ่ม</button>
+      </div>
+
+      <textarea id="bulkInput" placeholder="ก๊อปปี้แถว/คอลัมน์จาก Google Sheets มาวางได้เลย (รองรับหลายบรรทัด หรือคั่นด้วยลูกน้ำ)"></textarea>
+      <div class="hint">ระบบจะตัดแถวหัวตาราง (เช่น ชื่อ, Name, รหัส) และแยกคอลัมน์ให้อัตโนมัติ</div>
+      <button class="btn-blue" id="addBulkBtn">เพิ่มรายชื่อทั้งหมด</button>
+
+      <button class="btn-orange" id="demo180Btn">สุ่มชื่อทดสอบ 180 คน</button>
+
+      <button class="btn-undo" id="undoBtn">↩ ย้อนกลับ</button>
+
+      <div class="contestant-list" id="contestantList"></div>
+
+      <div class="list-actions">
+        <button class="btn-gray" id="shuffleBtn">🔀 สุ่มลำดับ</button>
+        <button class="btn-red" id="clearAllBtn" style="font-size:0.85rem">🗑 ล้างรายชื่อ</button>
+      </div>
+    </aside>
+
+    <!-- Right Stage -->
+    <section class="stage-wrapper">
+      <div class="arena-frame">
+        <div class="sky-banner">
+          <div class="sky-stars"></div>
+          <h2>ศึกพิกเซลชิงแชมป์</h2>
+          <p id="modeIndicator">โหมดปกติ • พร้อมปล่อยตัว</p>
+        </div>
+
+        <div class="race-grid">
+          <div class="track-viewport" id="trackViewport">
+            <div class="start-line"></div>
+            <div class="finish-line"></div>
+            <div class="track-status-overlay" id="statusOverlay">พร้อมแข่ง • กดปุ่มเริ่มการแข่งขัน</div>
+          </div>
+
+          <div class="leaderboard">
+            <div class="lb-title">
+              <span>อันดับสด</span>
+              <span id="timerDisplay" style="color:#38bdf8">0.0s</span>
+            </div>
+            <div id="leaderboardBody"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-bar">
+        <button class="btn-start" id="startBtn">▶ เริ่มการแข่งขัน</button>
+        <button class="btn-reset" id="resetBtn">↻ รีเซ็ตสนาม</button>
+
+        <div class="ctrl-group">
+          <span>ผู้ชนะ:</span>
+          <input type="number" id="winnerCountInput" min="1" max="50" value="3" />
+          <span>คน</span>
+        </div>
+
+        <div class="ctrl-group">
+          <span>เวลาแข่ง:</span>
+          <input type="number" id="durationInput" min="5" max="120" value="20" />
+          <span>วินาที</span>
+        </div>
+
+        <label class="sound-toggle">
+          <input type="checkbox" id="soundToggle" checked />
+          <span>🔊 เสียงเอฟเฟกต์ 8-bit</span>
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <!-- Winner Modal -->
+  <div class="modal-backdrop" id="winnerModal">
+    <div class="modal-box">
+      <h3 id="modalTitle">ผู้ชนะ 3 คน!</h3>
+      <div class="winner-list" id="winnerList"></div>
+      <div class="hint" style="font-size:0.85rem">ติ๊กเลือกคนที่ต้องการลบออกจากรายชื่อ (รอบหน้าจะไม่ได้แข่ง)</div>
+      <div class="modal-actions">
+        <button class="btn-yellow" id="keepAllBtn">เก็บชื่อไว้ทั้งหมด</button>
+        <button class="btn-red" id="removeSelectedBtn">ลบ 3 คนออกจากรายการ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 1. 8-Bit Pixel Art SVG Sprites (8 Types) =====
+    const SPRITE_TYPES = ['horse', 'pacman', 'pig', 'knight', 'princess', 'slime', 'archer', 'mage'];
+
+    function getSpriteSVG(type, hueShift = 0) {
+      const sprites = {
+        horse: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="3" y="6" width="8" height="5" fill="#92400e"/>
+          <rect x="9" y="2" width="4" height="5" fill="#b45309"/>
+          <rect x="12" y="3" width="3" height="2" fill="#b45309"/>
+          <rect x="10" y="1" width="1" height="2" fill="#78350f"/>
+          <rect x="11" y="3" width="1" height="1" fill="#000"/>
+          <rect x="2" y="6" width="2" height="3" fill="#451a03"/>
+          <rect x="4" y="11" width="2" height="4" fill="#78350f"/>
+          <rect x="9" y="11" width="2" height="4" fill="#78350f"/>
+          <rect x="5" y="6" width="4" height="2" fill="#facc15"/>
+        </svg>`,
+        pacman: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="4" y="2" width="8" height="12" fill="#facc15"/>
+          <rect x="2" y="4" width="12" height="8" fill="#facc15"/>
+          <rect x="3" y="3" width="10" height="10" fill="#facc15"/>
+          <polygon points="8,8 15,4 15,12" fill="#146c43"/>
+          <rect x="7" y="4" width="2" height="2" fill="#000"/>
+        </svg>`,
+        pig: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="3" y="5" width="10" height="7" fill="#f472b6"/>
+          <rect x="4" y="3" width="2" height="2" fill="#ec4899"/>
+          <rect x="10" y="3" width="2" height="2" fill="#ec4899"/>
+          <rect x="11" y="7" width="3" height="3" fill="#fbcfe8"/>
+          <rect x="12" y="8" width="1" height="1" fill="#be185d"/>
+          <rect x="9" y="6" width="1" height="1" fill="#000"/>
+          <rect x="4" y="12" width="2" height="2" fill="#db2777"/>
+          <rect x="10" y="12" width="2" height="2" fill="#db2777"/>
+        </svg>`,
+        knight: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="5" y="2" width="6" height="5" fill="#cbd5e1"/>
+          <rect x="7" y="4" width="4" height="1" fill="#0f172a"/>
+          <rect x="6" y="1" width="4" height="1" fill="#ef4444"/>
+          <rect x="4" y="7" width="8" height="5" fill="#64748b"/>
+          <rect x="12" y="5" width="2" height="6" fill="#e2e8f0"/>
+          <rect x="5" y="12" width="2" height="3" fill="#475569"/>
+          <rect x="9" y="12" width="2" height="3" fill="#475569"/>
+        </svg>`,
+        princess: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="5" y="1" width="6" height="2" fill="#facc15"/>
+          <rect x="5" y="3" width="6" height="4" fill="#fde68a"/>
+          <rect x="4" y="3" width="2" height="5" fill="#d97706"/>
+          <rect x="9" y="4" width="1" height="1" fill="#000"/>
+          <rect x="4" y="7" width="8" height="6" fill="#ec4899"/>
+          <rect x="3" y="11" width="10" height="3" fill="#f472b6"/>
+          <rect x="5" y="14" width="2" height="1" fill="#7c2d12"/>
+          <rect x="9" y="14" width="2" height="1" fill="#7c2d12"/>
+        </svg>`,
+        slime: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="5" y="4" width="6" height="2" fill="#f472b6"/>
+          <rect x="3" y="6" width="10" height="4" fill="#f472b6"/>
+          <rect x="2" y="9" width="12" height="4" fill="#ec4899"/>
+          <rect x="5" y="8" width="1" height="2" fill="#000"/>
+          <rect x="10" y="8" width="1" height="2" fill="#000"/>
+          <rect x="4" y="6" width="2" height="1" fill="#fbcfe8"/>
+        </svg>`,
+        archer: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="4" y="2" width="7" height="3" fill="#16a34a"/>
+          <rect x="5" y="5" width="5" height="3" fill="#fde68a"/>
+          <rect x="8" y="6" width="1" height="1" fill="#000"/>
+          <rect x="5" y="8" width="6" height="4" fill="#22c55e"/>
+          <rect x="12" y="4" width="2" height="8" fill="#92400e"/>
+          <rect x="5" y="12" width="2" height="3" fill="#713f12"/>
+          <rect x="9" y="12" width="2" height="3" fill="#713f12"/>
+        </svg>`,
+        mage: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="6" y="1" width="4" height="3" fill="#3b82f6"/>
+          <rect x="3" y="3" width="10" height="2" fill="#2563eb"/>
+          <rect x="5" y="5" width="6" height="3" fill="#fde68a"/>
+          <rect x="9" y="6" width="1" height="1" fill="#000"/>
+          <rect x="4" y="8" width="8" height="6" fill="#1d4ed8"/>
+          <rect x="13" y="3" width="1" height="10" fill="#92400e"/>
+          <rect x="12" y="2" width="3" height="2" fill="#facc15"/>
+        </svg>`
+      };
+      const base = sprites[type] || sprites.horse;
+      if (hueShift === 0) return base;
+      return base.replace('<svg ', `<svg style="filter: hue-rotate(${hueShift}deg)" `);
+    }
+
+    // ===== 2. Zero-Persistence In-Memory State =====
+    let contestants = []; // { id, name, sprite, hue }
+    let undoStack = [];
+    let isRacing = false;
+    let rafId = null;
+    let racersState = [];
+    let lastWinners = [];
+    let raceStartTime = 0;
+    let lastFrameTime = 0;
+    let lastLbUpdate = 0;
+    let audioCtx = null;
+
+    // Seed initial sample names
+    const SAMPLE_NAMES = [
+      'Somchai K.', 'Suda P.', 'Ananda M.', 'Nattapong T.', 'Ploy R.',
+      'Kittisak W.', 'Wanida S.', 'Chaiwat L.', 'Pimchanok D.', 'Wichai B.'
+    ];
+    SAMPLE_NAMES.forEach(addContestantSilent);
+
+    // ===== 3. Web Audio 8-Bit SFX =====
+    function playTone(freq, duration = 0.08, type = 'square', vol = 0.06) {
+      if (!document.getElementById('soundToggle').checked) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playFanfare() {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.16, 'square', 0.07), i * 110);
+      });
+    }
+
+    // ===== 4. Google Sheets Row Parser (No LocalStorage) =====
+    function parseSheetRows(rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const result = [];
+      lines.forEach((line, idx) => {
+        const cols = line.includes('\t')
+          ? line.split('\t')
+          : line.split(',').map(c => c.replace(/^"|"$/g, ''));
+        const cleanCols = cols.map(c => c.trim()).filter(Boolean);
+        if (cleanCols.length === 0) return;
+
+        // Skip common header rows
+        const firstLow = cleanCols[0].toLowerCase();
+        if (idx === 0 && ['name', 'ชื่อ', 'ชื่อ-สกุล', 'employee', 'รหัส', 'no', 'ลำดับ'].some(h => firstLow === h)) {
+          return;
+        }
+        // If 2+ columns and first looks like a number/index, take second column
+        if (cleanCols.length >= 2 && /^\d+$/.test(cleanCols[0])) {
+          result.push(cleanCols[1]);
+        } else {
+          result.push(cleanCols[0]);
+        }
+      });
+      return result;
+    }
+
+    function addContestantSilent(name) {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      const sprite = SPRITE_TYPES[Math.floor(Math.random() * SPRITE_TYPES.length)];
+      const hue = Math.random() > 0.55 ? Math.floor(Math.random() * 300) : 0;
+      contestants.push({
+        id: 'c_' + Math.random().toString(36).slice(2, 9),
+        name: trimmed,
+        sprite,
+        hue
+      });
+    }
+
+    function saveUndoSnapshot(label) {
+      undoStack.push({ label, data: JSON.parse(JSON.stringify(contestants)) });
+      if (undoStack.length > 10) undoStack.shift();
+      updateUndoBtn();
+    }
+
+    function updateUndoBtn() {
+      const btn = document.getElementById('undoBtn');
+      if (undoStack.length > 0) {
+        btn.style.display = 'block';
+        btn.textContent = `↩ ย้อนกลับ: ${undoStack[undoStack.length - 1].label}`;
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+    // ===== 5. Rendering & Auto-Scale Mode =====
+    function renderSidebar() {
+      document.getElementById('countBadge').textContent = `${contestants.length} คน`;
+      const listEl = document.getElementById('contestantList');
+      listEl.innerHTML = '';
+
+      const fragment = document.createDocumentFragment();
+      contestants.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'contestant-item';
+        div.innerHTML = `
+          <div class="c-left">
+            <div class="c-avatar">${getSpriteSVG(c.sprite, c.hue)}</div>
+            <span class="c-name" title="${escapeHtml(c.name)}">${escapeHtml(c.name)}</span>
+          </div>
+          <button class="c-del" title="ลบ" data-id="${c.id}">✕</button>
+        `;
+        fragment.appendChild(div);
+      });
+      listEl.appendChild(fragment);
+    }
+
+    function getScaleConfig(total) {
+      if (total > 100) return { spriteSize: 20, modeText: `โหมด Auto-Scale Ultra (${total} คน • แสดงชื่อ Top 10)`, showTopN: 10 };
+      if (total > 50) return { spriteSize: 24, modeText: `โหมด Auto-Scale (${total} คน • แสดงชื่อ Top 10)`, showTopN: 10 };
+      if (total > 25) return { spriteSize: 28, modeText: `โหมดคนเยอะ (${total} คน • แสดงชื่อ Top 15)`, showTopN: 15 };
+      return { spriteSize: 34, modeText: `โหมดปกติ (${total} คน • แสดงชื่อครบทุกคน)`, showTopN: 999 };
+    }
+
+    function setupArena() {
+      const viewport = document.getElementById('trackViewport');
+      // Remove existing racers
+      viewport.querySelectorAll('.racer').forEach(el => el.remove());
+
+      const total = contestants.length;
+      const cfg = getScaleConfig(total);
+      document.getElementById('modeIndicator').textContent = cfg.modeText;
+
+      const trackHeight = Math.max(440, viewport.clientHeight || 440);
+      const topPad = 12;
+      const usableH = trackHeight - topPad - cfg.spriteSize - 24;
+
+      racersState = contestants.map((c, idx) => {
+        const y = total <= 1
+          ? usableH / 2
+          : topPad + (idx / (total - 1)) * usableH;
+
+        const el = document.createElement('div');
+        el.className = 'racer';
+        el.style.setProperty('--sprite-size', `${cfg.spriteSize}px`);
+        el.style.top = `${y}px`;
+        el.style.transform = `translate3d(16px, 0, 0)`;
+
+        el.innerHTML = `
+          <div class="racer-sprite">${getSpriteSVG(c.sprite, c.hue)}</div>
+          <span class="racer-label">${escapeHtml(c.name)}</span>
+        `;
+        viewport.appendChild(el);
+
+        return {
+          ...c,
+          el,
+          labelEl: el.querySelector('.racer-label'),
+          x: 0, // progress 0..1
+          baseSpeed: 0.85 + Math.random() * 0.3,
+          speedMult: 1,
+          effectTimer: 0,
+          finished: false,
+          finishTime: 0,
+          y
+        };
+      });
+
+      document.getElementById('timerDisplay').textContent = '0.0s';
+      document.getElementById('statusOverlay').textContent = total > 0
+        ? 'พร้อมแข่ง • กดปุ่มเริ่มการแข่งขัน'
+        : 'กรุณาเพิ่มรายชื่อผู้เข้าแข่งขันด้านซ้าย';
+      renderLeaderboard();
+    }
+
+    function spawnFx(racer, text, color) {
+      if (contestants.length > 100 && Math.random() > 0.35) return; // keep 180+ smooth
+      const fx = document.createElement('div');
+      fx.className = 'racer-fx';
+      fx.textContent = text;
+      fx.style.color = color;
+      racer.el.appendChild(fx);
+      setTimeout(() => fx.remove(), 900);
+    }
+
+    function renderLeaderboard() {
+      const sorted = [...racersState].sort((a, b) => {
+        if (a.finished && b.finished) return a.finishTime - b.finishTime;
+        if (a.finished) return -1;
+        if (b.finished) return 1;
+        return b.x - a.x;
+      });
+
+      const cfg = getScaleConfig(contestants.length);
+      sorted.forEach((r, idx) => {
+        if (idx < cfg.showTopN) {
+          r.labelEl.classList.remove('hidden-label');
+          r.labelEl.classList.toggle('top3', idx < 3);
+        } else {
+          r.labelEl.classList.add('hidden-label');
+        }
+      });
+
+      const body = document.getElementById('leaderboardBody');
+      const displayList = sorted.slice(0, 15);
+      body.innerHTML = displayList.map((r, i) => `
+        <div class="lb-row">
+          <span class="lb-rank ${i===0?'r1':i===1?'r2':i===2?'r3':''}">${i + 1}</span>
+          <span class="lb-name">${escapeHtml(r.name)}</span>
+        </div>
+      `).join('');
+    }
+
+    // ===== 6. Race Engine =====
+    function startRace() {
+      if (isRacing || contestants.length === 0) return;
+      setupArena();
+
+      const durationSec = Math.max(5, Math.min(120, Number(document.getElementById('durationInput').value) || 20));
+      const targetWinners = Math.max(1, Math.min(contestants.length, Number(document.getElementById('winnerCountInput').value) || 3));
+      const trackWidth = Math.max(300, document.getElementById('trackViewport').clientWidth - 96);
+
+      isRacing = true;
+      raceStartTime = performance.now();
+      lastFrameTime = raceStartTime;
+      lastLbUpdate = 0;
+
+      racersState.forEach(r => r.el.classList.add('running'));
+      document.getElementById('statusOverlay').textContent = `กำลังแข่งขัน! (เป้าหมาย ${targetWinners} คน • ${durationSec} วินาที)`;
+      playTone(440, 0.12);
+      setTimeout(() => playTone(660, 0.15), 140);
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        const elapsed = (now - raceStartTime) / 1000;
+        document.getElementById('timerDisplay').textContent = `${elapsed.toFixed(1)}s`;
+
+        let finishedCount = 0;
+
+        racersState.forEach(r => {
+          if (r.finished) {
+            finishedCount++;
+            return;
+          }
+
+          // Random action events
+          if (r.effectTimer > 0) {
+            r.effectTimer -= dt;
+            if (r.effectTimer <= 0) {
+              r.speedMult = 1;
+              r.el.classList.remove('stumbled');
+            }
+          } else if (Math.random() < dt * 0.45) {
+            const roll = Math.random();
+            if (roll < 0.25) {
+              r.speedMult = 1.75;
+              r.effectTimer = 1.1;
+              spawnFx(r, '🚀 พุ่ง!', '#facc15');
+            } else if (roll < 0.55) {
+              r.speedMult = 1.35;
+              r.effectTimer = 1.4;
+              spawnFx(r, '⚡ เร่ง!', '#38bdf8');
+            } else if (roll < 0.80) {
+              r.speedMult = 0.55;
+              r.effectTimer = 1.5;
+              spawnFx(r, '🐢 เหนื่อย', '#fb923c');
+            } else {
+              r.speedMult = 0.08;
+              r.effectTimer = 1.0;
+              r.el.classList.add('stumbled');
+              spawnFx(r, '💥 สะดุด!', '#ef4444');
+            }
+          }
+
+          // Dynamic pacing calibrated to chosen duration
+          const pace = (1 / durationSec) * r.baseSpeed * r.speedMult * (0.9 + Math.random() * 0.22);
+          r.x += pace * dt;
+
+          if (r.x >= 1) {
+            r.x = 1;
+            r.finished = true;
+            r.finishTime = elapsed;
+            r.el.classList.remove('running', 'stumbled');
+            finishedCount++;
+          }
+
+          const px = 16 + r.x * trackWidth;
+          r.el.style.transform = `translate3d(${px.toFixed(1)}px, 0, 0)`;
+        });
+
+        // Update leaderboard smoothly (~6 times/sec)
+        if (now - lastLbUpdate > 160) {
+          renderLeaderboard();
+          lastLbUpdate = now;
+        }
+
+        if (finishedCount >= targetWinners || finishedCount === racersState.length) {
+          isRacing = false;
+          racersState.forEach(r => r.el.classList.remove('running', 'stumbled'));
+          renderLeaderboard();
+          document.getElementById('statusOverlay').textContent = 'FINISH! จบการแข่งขัน';
+          playFanfare();
+          showWinnerModal(targetWinners);
+          return;
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function resetRace() {
+      if (rafId) cancelAnimationFrame(rafId);
+      isRacing = false;
+      setupArena();
+    }
+
+    // ===== 7. Winner Modal =====
+    function showWinnerModal(targetWinners) {
+      const sorted = [...racersState].sort((a, b) => {
+        if (a.finished && b.finished) return a.finishTime - b.finishTime;
+        if (a.finished) return -1;
+        if (b.finished) return 1;
+        return b.x - a.x;
+      });
+
+      lastWinners = sorted.slice(0, targetWinners);
+      document.getElementById('modalTitle').textContent = `ผู้ชนะ ${lastWinners.length} คน!`;
+
+      const listEl = document.getElementById('winnerList');
+      listEl.innerHTML = lastWinners.map((w, idx) => `
+        <label class="winner-row">
+          <div class="w-left">
+            <span class="w-rank">${idx + 1}</span>
+            <div class="w-sprite">${getSpriteSVG(w.sprite, w.hue)}</div>
+            <span class="w-name">${escapeHtml(w.name)}</span>
+          </div>
+          <input type="checkbox" class="w-check" data-id="${w.id}" checked />
+        </label>
+      `).join('');
+
+      updateRemoveButtonCount();
+      listEl.querySelectorAll('.w-check').forEach(cb => {
+        cb.addEventListener('change', updateRemoveButtonCount);
+      });
+
+      document.getElementById('winnerModal').classList.add('show');
+    }
+
+    function updateRemoveButtonCount() {
+      const checkedCount = document.querySelectorAll('.w-check:checked').length;
+      const btn = document.getElementById('removeSelectedBtn');
+      btn.textContent = `ลบ ${checkedCount} คนออกจากรายการ`;
+      btn.disabled = checkedCount === 0;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // ===== 8. Event Listeners =====
+    document.getElementById('addSingleBtn').addEventListener('click', () => {
+      const input = document.getElementById('singleNameInput');
+      if (!input.value.trim()) return;
+      saveUndoSnapshot(`เพิ่ม ${input.value.trim()}`);
+      addContestantSilent(input.value);
+      input.value = '';
+      renderSidebar();
+      if (!isRacing) setupArena();
+    });
+
+    document.getElementById('singleNameInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('addSingleBtn').click();
+    });
+
+    document.getElementById('addBulkBtn').addEventListener('click', () => {
+      const ta = document.getElementById('bulkInput');
+      const parsed = parseSheetRows(ta.value);
+      if (parsed.length === 0) return;
+      saveUndoSnapshot(`เพิ่ม ${parsed.length} คน`);
+      parsed.forEach(addContestantSilent);
+      ta.value = '';
+      renderSidebar();
+      if (!isRacing) setupArena();
+    });
+
+    document.getElementById('demo180Btn').addEventListener('click', () => {
+      if (isRacing) return;
+      saveUndoSnapshot('ก่อนสุ่ม 180 คน');
+      contestants = [];
+      for (let i = 1; i <= 180; i++) {
+        addContestantSilent(`พนักงาน #${String(i).padStart(3, '0')}`);
+      }
+      renderSidebar();
+      setupArena();
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (isRacing || undoStack.length === 0) return;
+      const prev = undoStack.pop();
+      contestants = prev.data;
+      updateUndoBtn();
+      renderSidebar();
+      setupArena();
+    });
+
+    document.getElementById('contestantList').addEventListener('click', e => {
+      const btn = e.target.closest('.c-del');
+      if (!btn || isRacing) return;
+      const id = btn.dataset.id;
+      const target = contestants.find(c => c.id === id);
+      if (!target) return;
+      saveUndoSnapshot(`เอา ${target.name} กลับมา`);
+      contestants = contestants.filter(c => c.id !== id);
+      renderSidebar();
+      setupArena();
+    });
+
+    document.getElementById('shuffleBtn').addEventListener('click', () => {
+      if (isRacing) return;
+      for (let i = contestants.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [contestants[i], contestants[j]] = [contestants[j], contestants[i]];
+      }
+      renderSidebar();
+      setupArena();
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      if (isRacing || contestants.length === 0) return;
+      saveUndoSnapshot(`เอา ${contestants.length} คนกลับมา`);
+      contestants = [];
+      renderSidebar();
+      setupArena();
+    });
+
+    document.getElementById('startBtn').addEventListener('click', startRace);
+    document.getElementById('resetBtn').addEventListener('click', resetRace);
+
+    document.getElementById('keepAllBtn').addEventListener('click', () => {
+      document.getElementById('winnerModal').classList.remove('show');
+    });
+
+    document.getElementById('removeSelectedBtn').addEventListener('click', () => {
+      const idsToRemove = new Set(
+        Array.from(document.querySelectorAll('.w-check:checked')).map(cb => cb.dataset.id)
+      );
+      if (idsToRemove.size > 0) {
+        saveUndoSnapshot(`เอา ${idsToRemove.size} คนกลับมา`);
+        contestants = contestants.filter(c => !idsToRemove.has(c.id));
+        renderSidebar();
+        setupArena();
+      }
+      document.getElementById('winnerModal').classList.remove('show');
+    });
+
+    // Init
+    renderSidebar();
+    setupArena();
+    window.addEventListener('resize', () => {
+      if (!isRacing) setupArena();
+    });
+  </script>
+</body>
+</html>
